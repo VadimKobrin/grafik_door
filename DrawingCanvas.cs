@@ -20,7 +20,7 @@ namespace Grafics
         private int bufferWidth, bufferHeight;
         private bool bufferDirty = false;
         private Rect dirtyRect = Rect.Empty;
-        private ImageBrush imageBrush; // Один раз создаём!
+        private ImageBrush imageBrush;
         public double scaleX { get; private set; } = 1.0;
         public double scaleY { get; private set; } = 1.0;
 
@@ -31,7 +31,7 @@ namespace Grafics
         {
             Width = 4000;
             Height = 3000;
-            Background = Brushes.White; // Фон по умолчанию
+            Background = Brushes.White; 
             Loaded += (OnLoaded);
             SizeChanged += (s, e) => EnsureBitmap();
         }
@@ -39,7 +39,7 @@ namespace Grafics
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             EnsureBitmap();
-            Loaded -= OnLoaded; // Чтобы не вызывалось дважды
+            Loaded -= OnLoaded; 
         }
 
         private void EnsureBitmap()
@@ -68,8 +68,6 @@ namespace Grafics
 
             scaleX = ActualWidth > 0 ? (double)bufferWidth / ActualWidth : 1.0;
             scaleY = ActualHeight > 0 ? (double)bufferHeight / ActualHeight : 1.0;
-
-            // Один раз создаём ImageBrush
             imageBrush = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
             Background = imageBrush;
         }
@@ -78,10 +76,10 @@ namespace Grafics
         {
             Array.Clear(buffer, 0, buffer.Length);
             for (int i = 3; i < buffer.Length; i += 4)
-                buffer[i] = 255; // A = 255
+                buffer[i] = 255; 
             for (int i = 0; i < buffer.Length; i += 4)
             {
-                buffer[i] = buffer[i + 1] = buffer[i + 2] = 255; // BGR = white
+                buffer[i] = buffer[i + 1] = buffer[i + 2] = 255; 
             }
             bufferDirty = true;
             dirtyRect = new Rect(0, 0, bufferWidth, bufferHeight);
@@ -110,9 +108,7 @@ namespace Grafics
             dirtyRect = Rect.Empty;
         }
 
-        // ========================================
-        // ИНТЕРФЕЙС (КООРДИНАТЫ ОТНОСИТЕЛЬНО КАНВАСА!)
-        // ========================================
+        // =============== ИНТЕРФЕЙС (КООРДИНАТЫ ОТНОСИТЕЛЬНО КАНВАСА!) ===============
         public void Start(Point p, string tool, Pen pen, string shape)
         {
             startPoint = p;
@@ -166,9 +162,7 @@ namespace Grafics
             lastPoint = null;
         }
 
-        // ========================================
-        // РИСОВАНИЕ
-        // ========================================
+        // =============== РИСОВАНИЕ ===============
         private void DrawLineToBuffer(int x0, int y0, int x1, int y1, Color color, int thickness)
         {
             int r = thickness / 2;
@@ -272,9 +266,7 @@ namespace Grafics
             bufferDirty = true;
         }
 
-        // ========================================
-        // ФИГУРЫ
-        // ========================================
+        // =============== ФИГУРЫ ===============
         private void DrawShapeToBuffer(Point a, Point b, Color color, int thickness, string shape)
         {
             int x0 = (int)Math.Min(a.X, b.X), y0 = (int)Math.Min(a.Y, b.Y);
@@ -352,9 +344,7 @@ namespace Grafics
             }
         }
 
-        // ========================================
-        // ПРЕВЬЮ ФИГУР
-        // ========================================
+        // =============== ПРЕВЬЮ ФИГУР ===============
         protected override void OnRender(DrawingContext dc)
         {
             base.OnRender(dc);
@@ -383,16 +373,13 @@ namespace Grafics
             return new PathGeometry(new[] { figure });
         }
 
-        // ========================================
-        // ТЕКСТ, ФОН, ОЧИСТКА
-        // ========================================
+        // ================= ТЕКСТ, ФОН, ОЧИСТКА =================
         public void AddText(Point p, string text, FontFamily font, double size, Color color)
         {
             if (string.IsNullOrEmpty(text)) return;
 
-            // НЕ масштабируем позицию! Она уже в логических координатах
-            Point pScaled = ScalePoint(p); // ← ОСТАВЬ, это нужно для буфера
-            double scaledSize = size;      // ← УБЕРИ ScaleSize! Шрифт уже правильный
+            Point pScaled = ScalePoint(p); 
+            double scaledSize = size;     
 
             var ft = new FormattedText(
                 text,
@@ -460,7 +447,6 @@ namespace Grafics
         {
             try
             {
-                // 1. Загружаем изображение как BitmapImage
                 var bitmapImage = new BitmapImage();
                 bitmapImage.BeginInit();
                 bitmapImage.UriSource = new Uri(path, UriKind.Absolute);
@@ -468,16 +454,12 @@ namespace Grafics
                 bitmapImage.EndInit();
                 bitmapImage.Freeze(); // Важно!
 
-                // 2. Убеждаемся, что bitmap существует
                 if (bitmap == null || bitmap.PixelWidth != bufferWidth || bitmap.PixelHeight != bufferHeight)
                 {
-                    EnsureBitmap(); // Пересоздаём bitmap с правильным размером
+                    EnsureBitmap();
                 }
-
-                // 3. Очищаем буфер (белый фон)
                 ClearBuffer();
 
-                // 4. Рендерим изображение в буфер через DrawingVisual + RenderTargetBitmap
                 var visual = new DrawingVisual();
                 using (var dc = visual.RenderOpen())
                 {
@@ -487,19 +469,15 @@ namespace Grafics
                 var rtb = new RenderTargetBitmap(
                     bufferWidth, bufferHeight,
                     96, 96,
-                    PixelFormats.Pbgra32  // ← ВОТ ГЛАВНОЕ ИЗМЕНЕНИЕ!
+                    PixelFormats.Pbgra32  
                 );
                 rtb.Render(visual);
 
-                // 5. Копируем пиксели в наш буфер
                 int stride = bufferWidth * 4;
                 var pixels = new byte[stride * bufferHeight];
                 rtb.CopyPixels(pixels, stride, 0);
-
-                // Копируем в наш буфер (Bgra32)
                 Buffer.BlockCopy(pixels, 0, buffer, 0, buffer.Length);
 
-                // 6. Обновляем
                 UpdateDirtyRect(0, 0, bufferWidth - 1, bufferHeight - 1);
                 FlushBuffer();
             }

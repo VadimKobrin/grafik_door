@@ -53,18 +53,13 @@ namespace Grafics
             grid.Children.Add(scrollViewer);
             Grid.SetRow(scrollViewer, 1);
 
-            // Инструменты — создаём ПОСЛЕ drawingCanvas
             toolManager = new ToolManager(drawingCanvas, this);
         }
 
         private Menu CreateMenu()
         {
             var menu = new Menu();
-
-            // Файл
             var file = new MenuItem { Header = "Файл" };
-
-            // ИСПРАВЛЕНО: оборачиваем в лямбду, чтобы избежать ошибки с null-делегатом
             file.Items.Add(Item("Сохранить как...", () => toolManager.SaveImage()));
             file.Items.Add(Item("Открыть...", () => toolManager.OpenImage()));
             file.Items.Add(new Separator());

@@ -9,7 +9,6 @@ namespace Grafics
 {
     public class ToolManager
     {   
-
         private readonly DrawingCanvas canvas;
         private readonly Window window;
         private string tool = "pencil";
@@ -48,8 +47,6 @@ namespace Grafics
                 StartText(p);
                 return;
             }
-
-            // Только если НЕ текст — начинаем рисование
             if (tool == "pencil" || tool == "brush" || tool == "shape")
             {
                 canvas.Start(p, tool, Pen, shape);
@@ -58,7 +55,6 @@ namespace Grafics
 
         private void OnMove(Point p)
         {
-            // Полностью игнорируем движение мыши в режиме текста
             if (tool == "text") return;
 
             if (tool == "pencil" || tool == "brush")
@@ -68,7 +64,7 @@ namespace Grafics
             else if (tool == "shape")
             {
                 canvas.lastPoint = p;
-                canvas.InvalidateVisual(); // Превью фигуры
+                canvas.InvalidateVisual(); 
             }
         }
 
@@ -91,7 +87,7 @@ namespace Grafics
 
             if (t != "text")
             {
-                canvas.InvalidateVisual(); // Только для фигур
+                canvas.InvalidateVisual(); 
             }
         }
         public void SetColor(Color c) => color = c;
@@ -99,11 +95,8 @@ namespace Grafics
         private void StartText(Point p)
         {
             if (textBox != null) FinishText();
-
-            // Масштаб Canvas
             double scale = (canvas.ScaleX + canvas.ScaleY) / 2.0;
-
-            double fs = Math.Max(12, size * 5) * scale;  // ← МАСШТАБИРУЕМ ШРИФТ!
+            double fs = Math.Max(12, size * 5) * scale; 
 
             textBox = new TextBox
             {
@@ -111,8 +104,8 @@ namespace Grafics
                 Foreground = new SolidColorBrush(color),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                Width = 300 * scale,           // ← МАСШТАБИРУЕМ ШИРИНУ
-                Height = 2 * fs * scale,    // ← МАСШТАБИРУЕМ ВЫСОТУ
+                Width = 300 * scale,           
+                Height = 2 * fs * scale,   
                 AcceptsReturn = false,
                 Cursor = Cursors.IBeam,
                 Padding = new Thickness(2 * scale),
@@ -122,18 +115,14 @@ namespace Grafics
             // Применяем масштаб к TextBox
             textBox.RenderTransform = new ScaleTransform(scale, scale);
             textBox.RenderTransformOrigin = new Point(0, 0);
-
-            // Позиционируем в ЛОГИЧЕСКИХ координатах
             Canvas.SetLeft(textBox, p.X);
             Canvas.SetTop(textBox, p.Y);
-
             canvas.Children.Add(textBox);
 
-            // Принудительно обновляем
             canvas.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
 
             textBox.Focus();
-            Keyboard.Focus(textBox);  // ← ВАЖНО!
+            Keyboard.Focus(textBox);  
             textBox.SelectAll();
         }
 
