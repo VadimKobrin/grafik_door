@@ -3,7 +3,7 @@ using System.Windows.Media.Imaging;
 
 namespace Grafics
 {
-    public static class ImageHelper
+   public static class ImageHelper
     {
         public static void Save(WriteableBitmap bmp, string path)
         {

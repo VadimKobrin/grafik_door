@@ -34,7 +34,6 @@ namespace Grafics
             var menu = CreateMenu();
             grid.Children.Add(menu);
             Grid.SetRow(menu, 0);
-
             // Холст
             var scrollViewer = new ScrollViewer
             {
